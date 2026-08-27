@@ -1,0 +1,88 @@
+---
+interface Props {
+  email: string
+  subject?: string
+  fallbackText?: string
+  class?: string
+  revealLabel?: string
+  linkClass?: string
+  mode?: 'reveal' | 'action'
+  buttonAttrs?: Record<string, string>
+}
+
+const {
+  email,
+  subject,
+  fallbackText = email,
+  class: className,
+  revealLabel = 'E-Mail-Adresse anzeigen',
+  linkClass,
+  mode = 'reveal',
+  buttonAttrs = {},
+} = Astro.props
+const obfuscate = (value: string) =>
+  value.replace(/([A-Z0-9._%+-]+)@([A-Z0-9.-]+\.[A-Z]{2,})/gi, (_match, addressUser, addressDomain) =>
+    `${addressUser} [at] ${addressDomain.replace(/\.([^.]+)$/, ' [punkt] $1')}`)
+const fallback = obfuscate(fallbackText)
+const payload = Buffer.from(JSON.stringify({ e: email, s: subject || '' }), 'utf8').toString('base64')
+const controlClass = [linkClass, 'email-reveal-control'].filter(Boolean).join(' ')
+---
+
+<noscript><span class={className}>{fallback}</span></noscript>
+<span class={className} data-oe={payload} data-oe-mode={mode} hidden>
+  <button class={controlClass} type="button" data-oe-reveal {...buttonAttrs}>{revealLabel}</button>
+</span>
+
+<script>
+  const showObfuscatedEmailControls = () => {
+    document.querySelectorAll<HTMLElement>('[data-oe]').forEach((container) => {
+      container.hidden = false
+    })
+  }
+
+  const revealObfuscatedEmail = (button: HTMLButtonElement) => {
+    const container = button.closest<HTMLElement>('[data-oe]')
+    if (!container) return
+
+    const payload = JSON.parse(atob(container.dataset.oe || '')) as { e: string; s: string }
+    const target = `mailto:${payload.e}${payload.s ? `?subject=${encodeURIComponent(payload.s)}` : ''}`
+
+    if (container.dataset.oeMode === 'action') {
+      window.location.href = target
+      return
+    }
+
+    const link = document.createElement('a')
+    link.href = target
+    link.className = button.className.replace('email-reveal-control', '').trim()
+    link.textContent = payload.e
+    link.setAttribute('aria-label', `E-Mail an ${payload.e}`)
+    container.replaceWith(link)
+  }
+
+  showObfuscatedEmailControls()
+  document.addEventListener('astro:page-load', showObfuscatedEmailControls)
+  document.addEventListener('click', (event) => {
+    const target = event.target
+    if (target instanceof HTMLButtonElement && target.matches('[data-oe-reveal]')) {
+      revealObfuscatedEmail(target)
+    }
+  })
+</script>
+
+<style>
+  .email-reveal-control {
+    border: 0;
+    background: transparent;
+    color: var(--brand-800, #4a7a3a);
+    cursor: pointer;
+    font: inherit;
+    padding: 0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .email-reveal-control:hover {
+    color: var(--brand-700, #5d9847);
+  }
+</style>

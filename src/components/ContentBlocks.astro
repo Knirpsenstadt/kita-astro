@@ -1,5 +1,6 @@
 ---
 import { getIconPath } from '../lib/iconOptions'
+import ObfuscatedEmail from './ObfuscatedEmail.astro'
 import type { CmsRuntime } from '../lib/cms/runtime'
 import type { CmsDocumentGroup } from '../lib/cms/types'
 
@@ -14,6 +15,16 @@ const { blocks = [], cms, contentKeyPrefix = 'page.blocks' } = Astro.props
 const text = (key: string, fallback: string) => (cms ? cms.text(key, fallback) : fallback)
 const isDocumentsPage = contentKeyPrefix === 'pages.dokumente.blocks'
 const attrs = (key: string) => (cms && !isDocumentsPage ? cms.attrs(key) : {})
+const emailPattern = /([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})/gi
+const emailPartPattern = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i
+const splitEmail = (value: string) => value.split(emailPattern)
+const isEmailPart = (value: string) => emailPartPattern.test(value)
+const parseMailto = (href: string) => {
+  const match = href.match(/^mailto:([^?]+)(?:\?(.*))?$/i)
+  if (!match) return null
+  const params = new URLSearchParams(match[2] || '')
+  return { email: decodeURIComponent(match[1]), subject: params.get('subject') || undefined }
+}
 
 function getFallbackDocumentGroups(): CmsDocumentGroup[] {
   return blocks
@@ -48,7 +59,7 @@ function getDocumentGroupIndex(blockIndex: number): number {
   }
 
   if (block._template === 'paragraph') {
-    return <p {...attrs(`${blockKey}.bodyText`)}>{text(`${blockKey}.bodyText`, block.bodyText || '')}</p>
+    return <p {...attrs(`${blockKey}.bodyText`)}>{splitEmail(text(`${blockKey}.bodyText`, block.bodyText || '')).map((part) => isEmailPart(part) ? <ObfuscatedEmail email={part} /> : part)}</p>
   }
 
   if (block._template === 'highlightBox') {
@@ -65,6 +76,23 @@ function getDocumentGroupIndex(blockIndex: number): number {
         {block.cards?.map((item: any, cardIndex: number) => {
           const cardKey = `${blockKey}.cards.${cardIndex}`
           const iconPath = getIconPath(item.icon)
+          const emailLink = item.href ? parseMailto(item.href) : null
+          if (emailLink) {
+            return (
+              <div class="feature-card">
+                <div class="feature-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d={iconPath}></path>
+                  </svg>
+                </div>
+                <div class="feature-content">
+                  <h3 {...attrs(`${cardKey}.title`)}>{text(`${cardKey}.title`, item.title || '')}</h3>
+                  <p><ObfuscatedEmail email={emailLink.email} subject={emailLink.subject} fallbackText={item.description || emailLink.email} /></p>
+                </div>
+              </div>
+            )
+          }
+
           if (item.href) {
             return (
               <a href={item.href} class="feature-card" style="text-decoration:none;" target={item.href.startsWith('http') ? '_blank' : undefined}>
@@ -137,7 +165,7 @@ function getDocumentGroupIndex(blockIndex: number): number {
             <h3 {...attrs(`${blockKey}.columns.${columnIndex}.title`)}>{text(`${blockKey}.columns.${columnIndex}.title`, column.title || '')}</h3>
             <ul>
               {column.bulletItems?.map((listItem: string, itemIndex: number) => (
-                <li {...attrs(`${blockKey}.columns.${columnIndex}.bulletItems.${itemIndex}`)}>{text(`${blockKey}.columns.${columnIndex}.bulletItems.${itemIndex}`, listItem || '')}</li>
+                <li {...attrs(`${blockKey}.columns.${columnIndex}.bulletItems.${itemIndex}`)}>{splitEmail(text(`${blockKey}.columns.${columnIndex}.bulletItems.${itemIndex}`, listItem || '')).map((part) => isEmailPart(part) ? <ObfuscatedEmail email={part} /> : part)}</li>
               ))}
             </ul>
           </div>
@@ -155,11 +183,11 @@ function getDocumentGroupIndex(blockIndex: number): number {
           </svg>
           <span {...attrs(`${blockKey}.title`)}>{text(`${blockKey}.title`, block.title || '')}</span>
         </h3>
-        {block.infoText && <p {...attrs(`${blockKey}.infoText`)}>{text(`${blockKey}.infoText`, block.infoText || '')}</p>}
+        {block.infoText && <p {...attrs(`${blockKey}.infoText`)}>{splitEmail(text(`${blockKey}.infoText`, block.infoText || '')).map((part) => isEmailPart(part) ? <ObfuscatedEmail email={part} /> : part)}</p>}
         {block.bulletItems && block.bulletItems.length > 0 && (
           <ul>
             {block.bulletItems.map((item: string, itemIndex: number) => (
-              <li {...attrs(`${blockKey}.bulletItems.${itemIndex}`)}>{text(`${blockKey}.bulletItems.${itemIndex}`, item || '')}</li>
+              <li {...attrs(`${blockKey}.bulletItems.${itemIndex}`)}>{splitEmail(text(`${blockKey}.bulletItems.${itemIndex}`, item || '')).map((part) => isEmailPart(part) ? <ObfuscatedEmail email={part} /> : part)}</li>
             ))}
           </ul>
         )}
@@ -208,7 +236,7 @@ function getDocumentGroupIndex(blockIndex: number): number {
           </svg>
         </div>
         <p class="center-notice-headline" {...attrs(`${blockKey}.headline`)}>{text(`${blockKey}.headline`, block.headline || '')}</p>
-        {block.subline && <p class="center-notice-subline" {...attrs(`${blockKey}.subline`)}>{text(`${blockKey}.subline`, block.subline || '')}</p>}
+        {block.subline && <p class="center-notice-subline" {...attrs(`${blockKey}.subline`)}>{splitEmail(text(`${blockKey}.subline`, block.subline || '')).map((part) => isEmailPart(part) ? <ObfuscatedEmail email={part} /> : part)}</p>}
       </div>
     )
   }
