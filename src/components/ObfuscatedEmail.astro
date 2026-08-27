@@ -25,7 +25,7 @@ const obfuscate = (value: string) =>
     `${addressUser} [at] ${addressDomain.replace(/\.([^.]+)$/, ' [punkt] $1')}`)
 const fallback = obfuscate(fallbackText)
 const payload = Buffer.from(JSON.stringify({ e: email, s: subject || '' }), 'utf8').toString('base64')
-const controlClass = [linkClass, 'email-reveal-control'].filter(Boolean).join(' ')
+const controlClass = [linkClass, mode === 'reveal' ? 'email-reveal-control' : ''].filter(Boolean).join(' ')
 ---
 
 <noscript><span class={className}>{fallback}</span></noscript>
