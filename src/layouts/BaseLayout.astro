@@ -4,6 +4,7 @@ import { ClientRouter } from 'astro:transitions';
 import Analytics from '@vercel/analytics/astro';
 import { getCmsRuntime, type CmsRuntime } from '../lib/cms/runtime';
 import '../styles/global.css';
+import { canonicalPath, descriptions } from '../lib/seo';
 
 interface Props {
   title: string;
@@ -11,7 +12,7 @@ interface Props {
   cms?: CmsRuntime;
 }
 
-const { title, description = 'Elternverein Knirpsenstadt e.V.', cms: passedCms } = Astro.props;
+const { title, description, cms: passedCms } = Astro.props;
 const cms = passedCms ?? await getCmsRuntime(Astro);
 
 const pages = await getCollection('pages');
@@ -38,6 +39,8 @@ const normalizePath = (path: string) => {
 };
 
 const currentPath = normalizePath(Astro.url.pathname);
+const indexable = cms.mode === 'published' && !currentPath.startsWith('/admin') && Astro.response.status === 200;
+const pageTitle = currentPath === '/' ? 'Kita Knirpsenstadt in Panketal-Zepernick | Elterninitiative' : `${title} | Kita Knirpsenstadt`;
 const isActivePath = (href: string) => href.startsWith('/') && normalizePath(href) === currentPath;
 ---
 
@@ -46,14 +49,18 @@ const isActivePath = (href: string) => href.startsWith('/') && normalizePath(hre
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content={description} />
+    <meta name="description" content={description ?? descriptions[currentPath] ?? pageTitle} />
+    {indexable
+      ? <link rel="canonical" href={new URL(canonicalPath(currentPath), Astro.site)} />
+      : <meta name="robots" content="noindex" />}
+    {indexable && <slot name="structured-data" />}
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="manifest" href="/site.webmanifest" />
     {!cms.isAdmin && <ClientRouter />}
-    <title>{title} | Kita Knirpsenstadt</title>
+    <title>{pageTitle}</title>
     {cms.isAdmin && <script src="/js/inline-cms.js" defer></script>}
   </head>
   <body class="min-h-screen">

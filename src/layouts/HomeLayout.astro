@@ -92,9 +92,40 @@ const openingHours = [
   { dayKey: 'home.hours.4.day', day: 'Fr', timeKey: 'home.hours.4.time', time: '6:30 - 16:00' },
   { dayKey: 'home.hours.5.day', day: 'Kernzeit', timeKey: 'home.hours.5.time', time: '9:00 - 11:30' },
 ];
+
+const weekdays: Record<string, string> = { Mo: 'Monday', Di: 'Tuesday', Mi: 'Wednesday', Do: 'Thursday', Fr: 'Friday' };
+const openingHoursSpecification = openingHours.flatMap(row => {
+  const day = weekdays[cms.text(row.dayKey, row.day)];
+  const range = cms.text(row.timeKey, row.time).match(/^(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})$/);
+  if (!day || !range) return [];
+  return [{
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: `https://schema.org/${day}`,
+    opens: range[1].padStart(5, '0'),
+    closes: range[2].padStart(5, '0'),
+  }];
+});
+
+const kindergarten = {
+  '@context': 'https://schema.org',
+  '@type': 'ChildCare',
+  name: 'Kita Knirpsenstadt',
+  url: Astro.site?.href,
+  image: new URL('/img/slider/01_draussen.jpg', Astro.site).href,
+  telephone: '+49309446171',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Ahornallee 27',
+    postalCode: '16341',
+    addressLocality: 'Panketal',
+    addressCountry: 'DE',
+  },
+  openingHoursSpecification,
+};
 ---
 
 <BaseLayout title={title} cms={cms}>
+  <script slot="structured-data" type="application/ld+json" is:inline set:html={JSON.stringify(kindergarten)} />
   <section class="home-hero" aria-labelledby="home-title">
     <div class="home-hero-copy">
       <p class="home-kicker">Elterninitiative in Zepernick</p>

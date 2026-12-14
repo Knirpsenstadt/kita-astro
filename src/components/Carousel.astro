@@ -1,6 +1,24 @@
 ---
 import { DEFAULT_CAROUSEL_IMAGES } from '../lib/cms/defaults'
 
+const imageDescriptions: Record<string, string> = {
+  '/img/slider/01_draussen.jpg': 'Blick durch die Hecke auf die Kita und die Terrasse',
+  '/img/slider/02_draussen.jpg': 'Mit einer Sonne geschmücktes Fenster mit grünen Fensterläden',
+  '/img/slider/03_draussen.jpg': 'Sandkasten mit Sonnenschirmen unter den Bäumen',
+  '/img/slider/04_draussen.jpg': 'Rote Spielburg und Schaukel im Garten',
+  '/img/slider/05_draussen.jpg': 'Holzschild der Knirpsenstadt vor einem Spielhaus',
+  '/img/slider/06_draussen.jpg': 'Kindertisch und Stühle auf der Wiese am Sandkasten',
+  '/img/slider/07_draussen.jpg': 'Spielzeug und Rutschauto am Gartenweg neben dem Haus',
+  '/img/slider/08_bad.jpg': 'Kinderwaschbecken und Handtücher im Bad',
+  '/img/slider/09_baum.jpg': 'Baum vor dem Eingang der Kita',
+  '/img/slider/10_fenstbrett.jpg': 'Bastelarbeiten auf der Fensterbank',
+  '/img/slider/11_flur.jpg': 'Heller Flur mit Sitzbank und Garderoben',
+  '/img/slider/12_flur.jpg': 'Jacken und Schuhe in den Garderobenfächern der Kinder',
+  '/img/slider/13_flur.jpg': 'Grüne Treppe neben der Garderobe',
+  '/img/slider/14_gruppenraum.jpg': 'Spielecke mit Tisch und Stühlen unter einer Hochebene',
+  '/img/slider/15_gruppenraum.jpg': 'Spielküche und Regale im Gruppenraum',
+};
+
 interface Props {
   images?: string[];
 }
@@ -13,7 +31,7 @@ const sliderImages = images.length ? images : DEFAULT_CAROUSEL_IMAGES;
   <div class="my-slider">
     {sliderImages.map((src, index) => (
       <div>
-        <img src={src} alt={`Eindruck aus der Kita Knirpsenstadt ${index + 1}`} loading="lazy" class="w-full object-cover rounded-xl" />
+        <img src={src} alt={imageDescriptions[src] ?? `Eindruck aus der Kita Knirpsenstadt ${index + 1}`} loading="lazy" class="w-full object-cover rounded-xl" />
       </div>
     ))}
   </div>

@@ -5,6 +5,7 @@ import markdoc from '@astrojs/markdoc';
 import vercel from '@astrojs/vercel';
 
 export default defineConfig({
+  site: 'https://knirpsenstadt.de',
   adapter: vercel(),
   integrations: [
     tailwind(),
