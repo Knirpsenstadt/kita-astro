@@ -17,6 +17,10 @@
     return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
   }
   
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+  }
+
   function fmtDate(d){
     return d.getDate() + '. ' + monthNames[d.getMonth()] + ' ' + d.getFullYear();
   }
@@ -93,7 +97,7 @@
               <div class="month">${monthNames[s.getMonth()]}</div>
             </div>
             <div class="event-content">
-              <div class="event-title">${e.label}</div>
+              <div class="event-title">${escapeHtml(e.label)}</div>
               <div class="event-duration">${fmtRange(e.start, e.end || e.start)}</div>
             </div>
             <span class="event-type ${type}">${typeLabels[type] || 'Eintrag'}</span>

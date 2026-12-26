@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Calendar from '../components/Calendar.astro';
 import Carousel from '../components/Carousel.astro';
-import { getBaselineEvents } from '../lib/cms/events';
+import { getPublicEvents } from '../lib/cms/kitunia';
 import { getCmsRuntime } from '../lib/cms/runtime';
 
 interface Props {
@@ -13,7 +13,7 @@ const { title } = Astro.props;
 const cms = await getCmsRuntime(Astro);
 
 const carouselImages = cms.carouselImages([]);
-const eventsData = cms.events(getBaselineEvents());
+const eventsData = await getPublicEvents(cms);
 
 const highlights = [
   {

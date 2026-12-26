@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import { getSession, setModeCookie } from '../../lib/cms/auth'
+import { getKituniaEvents } from '../../lib/cms/kitunia'
 import '../../styles/global.css'
 
 const session = getSession(Astro.cookies)
@@ -12,6 +13,7 @@ if (!session) {
 setModeCookie(Astro.cookies, Astro.request, 'draft')
 
 const csrfToken = session.csrf
+const usesKitunia = (await getKituniaEvents()) !== null
 ---
 
 <BaseLayout title="Admin - Kalender" description="Kalenderverwaltung">
@@ -28,6 +30,7 @@ const csrfToken = session.csrf
     </div>
 
     <p class="admin-intro">Sortierung automatisch nach Typ und Datum. Elterntermine, Familienveranstaltungen, Kinderaktionen und Schließzeiten getrennt pflegen.</p>
+    {usesKitunia && <p class="admin-intro"><strong>Die Website zeigt gerade die Termine aus Kitunia.</strong> Diese Liste erscheint nur, wenn der Vorstand das dort in den Einstellungen ausschaltet.</p>}
     <p id="source-hint" class="source-hint"></p>
     <p id="admin-status" class="admin-state" aria-live="polite"></p>
 

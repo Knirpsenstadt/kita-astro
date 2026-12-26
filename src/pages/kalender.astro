@@ -1,11 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import eventsListScript from '../scripts/events-list.js?raw';
-import { getBaselineEvents } from '../lib/cms/events';
+import { getPublicEvents } from '../lib/cms/kitunia';
 import { getCmsRuntime } from '../lib/cms/runtime';
 
 const cms = await getCmsRuntime(Astro);
-const eventsData = cms.events(getBaselineEvents());
+const eventsData = await getPublicEvents(cms);
 ---
 
 <BaseLayout title={cms.text('calendar.pageTitle', 'Kalender')} cms={cms}>
@@ -22,7 +22,7 @@ const eventsData = cms.events(getBaselineEvents());
     </div>
     
     <div id="events-list" data-events-list style="margin-top: 1.5rem;">
-      <script type="application/json" data-events set:html={JSON.stringify({ events: eventsData })}></script>
+      <script type="application/json" data-events set:html={JSON.stringify({ events: eventsData }).replaceAll('<', '\\u003c')}></script>
     </div>
   </article>
 </BaseLayout>

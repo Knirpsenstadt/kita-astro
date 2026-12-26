@@ -24,6 +24,12 @@ Website for Elternverein Knirpsenstadt e.V. with an inline CMS workflow.
 - Add carousel images by upload or URL
 - Reorder and remove carousel images
 
+## Calendar
+
+The website shows the calendar of the kita's app: it reads `https://knirpsenstadt.kitunia.de/api/v1/events` on the server
+(`src/lib/cms/kitunia.ts`, kept for five minutes). While the Vorstand has that switched off in the app (404), and when the
+app does not answer, it shows the list from `/admin/calendar` instead. `KITUNIA_URL` names another app for development.
+
 ## Storage modes
 
 ### GitHub mode (recommended for deployment)

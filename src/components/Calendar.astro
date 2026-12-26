@@ -12,13 +12,15 @@ const { events } = Astro.props;
 ---
 
 <div id="closures-calendar" data-calendar>
-  <script type="application/json" data-events set:html={JSON.stringify({ events })}></script>
+  <script type="application/json" data-events set:html={JSON.stringify({ events }).replaceAll('<', '\\u003c')}></script>
 </div>
 
 <script>
   function qs(sel, el){ return (el||document).querySelector(sel); }
   function qsa(sel, el){ return Array.from((el||document).querySelectorAll(sel)); }
   
+  function escapeHtml(s){ return String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`); }
+
   function fmtDate(d){
     const y = d.getFullYear();
     const m = String(d.getMonth()+1).padStart(2,'0');
@@ -129,7 +131,7 @@ const { events } = Astro.props;
         else if(i.type==='family') t = 'Familienveranstaltung';
         else if(i.type==='child') t = 'Kinderaktion';
         else t = 'Eintrag';
-        return `<li><span class="pill ${i.type}">${t}</span> ${i.label}</li>`;
+        return `<li><span class="pill ${i.type}">${t}</span> ${escapeHtml(i.label)}</li>`;
       }).join('');
       detailsEl.innerHTML = `<div class="details-head">${headerText}</div><ul class="details-list">${list}</ul>`;
     }
